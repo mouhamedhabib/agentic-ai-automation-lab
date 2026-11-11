@@ -1,0 +1,146 @@
+{
+  "name": "Smart car",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "e7cb6223-6884-507f-984e-cc5183421dfc",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        -496,
+        -16
+      ],
+      "id": "1e40df29-46ce-4611-947d-57104b3dcbc9",
+      "name": "Webhook",
+      "webhookId": "e7cb6223-6884-507f-984e-cc5183421dfc"
+    },
+    {
+      "parameters": {
+        "sendTo": "recipient-1@example.invalid",
+        "subject": "samrt car ",
+        "emailType": "text",
+        "message": "=A car just has benn sold  car type:{{ $json.body.car }}\nprice {{ $json.body.price }}\nbyes:{{ $json.body.byes }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        80,
+        -256
+      ],
+      "id": "132db4ad-7ca2-4f69-9c40-a94bd53d9498",
+      "name": "Send a message",
+      "webhookId": "0745d5ff-5a86-50d0-a384-a566c6ad5434",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REPLACE_WITH_LOCAL_CREDENTIAL_ID",
+          "name": "Configure gmailOAuth2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_RESOURCE_1",
+          "mode": "list",
+          "cachedResultName": "Configure documentId"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 900000001,
+          "mode": "list",
+          "cachedResultName": "Sheet2"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "name": "={{ $json.body.byes }}",
+            "price ": "={{ $json.body.price }}",
+            "type": "={{ $json.body.car }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "price ",
+              "displayName": "price ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "type",
+              "displayName": "type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        96,
+        96
+      ],
+      "id": "db309288-d669-4d5a-a1d0-275506785e02",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_LOCAL_CREDENTIAL_ID",
+          "name": "Configure googleSheetsOAuth2Api"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "tags": []
+}

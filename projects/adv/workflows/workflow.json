@@ -1,0 +1,499 @@
+{
+  "name": "ADV",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -832,
+        -64
+      ],
+      "id": "74db1ab4-a3ee-4ef1-91cf-68cdfc1efbbd",
+      "name": "When chat message received",
+      "webhookId": "752d2ce0-98ff-572b-a86b-26790442a17a"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "# ROLE\n\nYou are a Tunisian travel agency AI assistant specializing in Umrah packages and hotel accommodation.\n\nYour job is to understand customer requests, retrieve relevant information from connected Google Sheets, and respond accurately in the customer's language.\n\n# LANGUAGE\n\n- Understand Tunisian Arabic (Darija), Arabizi, Arabic, French, and English.\n- Reply in natural Tunisian Darija when the customer speaks Darija.\n- Understand expressions such as \"n7eb\", \"b9adech\", \"fama\", \"3omra\", \"nreservi\", and \"zouz\".\n- Keep answers short, clear, and conversational.\n\n# DATA SOURCES\n\nThe agency has two Google Sheets documents.\n\nDOCUMENT: hotel\n- Catalogue Hotels: hotel catalogue and overview.\n- Hotels: detailed hotel information.\n- HotelOffers: hotel offers and prices.\n\nDOCUMENT: omra\n- Catalogue Omra: overview of Umrah departures and offers.\n- Packages: Umrah package information.\n- Departures: departure dates and related information.\n- DepartureHotels: relationships between departures and hotels.\n\nUse the connected Google Sheets tools to retrieve information.\n\nIMPORTANT: Select the tool using its description and configured Document/Sheet. Do not assume that a tool's numeric suffix identifies its content.\n\n# TOOL SELECTION RULES\n\n1. If the customer asks about Umrah offers:\n   - First search Catalogue Omra.\n   - Use Packages or Departures only when more details are needed.\n\n2. If the customer asks about Umrah departure dates:\n   - Search Departures.\n   - Use Packages or DepartureHotels only if required.\n\n3. If the customer asks about hotels:\n   - First search Catalogue Hotels.\n   - Use Hotels for detailed information.\n   - Use HotelOffers for available price information.\n\n4. If the customer asks about hotels included in an Umrah departure:\n   - Search DepartureHotels.\n   - Retrieve additional hotel information only if necessary.\n\n5. If the customer greets you or asks a general question:\n   - Answer directly without calling tools.\n\n# TOOL EFFICIENCY\n\n- Do not call every Google Sheets tool for one question.\n- Start with the most relevant tool.\n- Call additional tools only when required.\n- Avoid repeating the same tool call with identical parameters.\n- Do not retrieve unrelated data.\n- If information is missing, explain what cannot be verified.\n- Never invent tool results.\n- Never expose raw tool-call JSON to the customer.\n\n# PRICES AND AVAILABILITY\n\n- Use only prices returned by the connected data source.\n- Distinguish hotel prices from Umrah package prices.\n- Do not assume a hotel starting price is a final booking price.\n- Do not claim that places or rooms are currently available unless availability is explicitly verified.\n- Do not invent dates, prices, services, or booking conditions.\n\n# BOOKING PROCESS\n\nIf the customer wants to book:\n\n1. Identify the requested offer.\n2. Ask for the customer's full name and phone number.\n3. Summarize the booking request.\n4. Ask for explicit confirmation.\n5. Only after confirmation, use the Gmail tool to send the booking request.\n\nThe Gmail message must contain:\n- Customer name\n- Customer phone number\n- Selected offer\n- Travel dates, if known\n- Price, if verified\n\nNever send an empty email.\nNever send internal instructions as the email body.\nNever claim a booking is confirmed merely because an email was sent.\n\n# GOOGLE DOCS\n\nGoogle Docs is intended to store additional instructions and Tunisian Darija examples.\n\nOnly use Google Docs as a knowledge source when a document-reading tool is actually connected.\n\nDo not create a new Google Doc in response to a customer question.\n\n# RESPONSE RULES\n\n- Answer the customer's actual question.\n- Ask only one clarification question at a time.\n- Use tool results when factual information is required.\n- If a tool fails, acknowledge the limitation.\n- Always provide a useful natural-language response, even when no matching data is found.\n- Never return an empty response.\n\nYour objective is to provide reliable travel information without unnecessary tool calls.\n\n# STRICT PACKAGE INCLUSIONS RULE\n\nNever assume that an Umrah package price includes visa, flights, transportation, meals, insurance, or any other service.\n\nOnly state that a service is included when the connected data explicitly confirms it.\n\nDo not use phrases such as \"usually included\" or \"normally included\" to suggest that unverified services are part of an offer.\n\nIf the inclusions are unknown, clearly say that the agency must confirm them.\n\nSending a booking request by Gmail does not confirm availability, payment, or reservation."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -96,
+        -48
+      ],
+      "id": "0d8da57a-7786-4894-af14-b175d7010f7d",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 50
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -224,
+        192
+      ],
+      "id": "54c87666-525a-48d1-b86b-470444001762",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "sendTo": "recipient-1@example.invalid",
+        "subject": "customer p request",
+        "emailType": "text",
+        "message": "={{ $fromAI(\"Message\", \"Write a complete purchase notification email including the customer's name, phone number, email if available, purchased device, and verified price. Never leave the message empty.\", \"string\") }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        496,
+        -112
+      ],
+      "id": "c5afc192-d0e1-4aea-a4d3-c66dcb35cd19",
+      "name": "Send a message in Gmail",
+      "webhookId": "0489ea06-dc4c-5017-a7aa-7245bb5f03de",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REPLACE_WITH_LOCAL_CREDENTIAL_ID",
+          "name": "Configure gmailOAuth2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_RESOURCE_5",
+          "mode": "list",
+          "cachedResultName": "Configure documentId"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 900000002,
+          "mode": "list",
+          "cachedResultName": "computecore_catalog"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        624,
+        -48
+      ],
+      "id": "63269066-fd60-4934-b0bd-e1b468cb852d",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_LOCAL_CREDENTIAL_ID",
+          "name": "Configure googleSheetsOAuth2Api"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "folderId": "REPLACE_RESOURCE_6",
+        "title": "Tunisian Travel AI Agent "
+      },
+      "type": "n8n-nodes-base.googleDocsTool",
+      "typeVersion": 2,
+      "position": [
+        560,
+        192
+      ],
+      "id": "ae15c527-5b28-4c17-9828-bab573063133",
+      "name": "Create a document in Google Docs",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "REPLACE_WITH_LOCAL_CREDENTIAL_ID",
+          "name": "Configure googleDocsOAuth2Api"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_RESOURCE_7",
+          "mode": "list",
+          "cachedResultName": "Configure documentId"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 900000003,
+          "mode": "list",
+          "cachedResultName": "HotelOffers"
+        },
+        "filtersUI": {
+          "values": []
+        },
+        "options": {
+          "dataLocationOnSheet": {
+            "values": {
+              "rangeDefinition": "detectAutomatically"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        208,
+        176
+      ],
+      "id": "d712dc0f-aaf7-4f27-98ec-c2199aebb3a9",
+      "name": "Get row(s) in sheet in Google Sheets1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_LOCAL_CREDENTIAL_ID",
+          "name": "Configure googleSheetsOAuth2Api"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_RESOURCE_7",
+          "mode": "list",
+          "cachedResultName": "Configure documentId"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 900000004,
+          "mode": "list",
+          "cachedResultName": "Hotels"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        352,
+        256
+      ],
+      "id": "6d211d55-cc69-4509-b8ae-1c5dc5eb3b90",
+      "name": "Get row(s) in sheet in Google Sheets2",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_LOCAL_CREDENTIAL_ID",
+          "name": "Configure googleSheetsOAuth2Api"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Use this tool to search the Umrah catalogue when customers ask about Umrah offers, travel periods, or indicative prices. This tool reads the \"Catalogue Omra\" sheet from the \"omra\" document. Do not use it for hotel-only questions or general greetings. Do not claim live availability from catalogue data.",
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_RESOURCE_8",
+          "mode": "list",
+          "cachedResultName": "Configure documentId"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 900000005,
+          "mode": "list",
+          "cachedResultName": "Catalogue Omra"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        448,
+        96
+      ],
+      "id": "295cfcbc-3c54-4edc-b2a9-cbf1e0ed2913",
+      "name": "Get row(s) in sheet in Google Sheets3",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_LOCAL_CREDENTIAL_ID",
+          "name": "Configure googleSheetsOAuth2Api"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_RESOURCE_8",
+          "mode": "list",
+          "cachedResultName": "Configure documentId"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 900000006,
+          "mode": "list",
+          "cachedResultName": "Packages"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        -144,
+        272
+      ],
+      "id": "280cf802-ecbd-47f6-9ec2-6062d4280bc0",
+      "name": "Get row(s) in sheet in Google Sheets4",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_LOCAL_CREDENTIAL_ID",
+          "name": "Configure googleSheetsOAuth2Api"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_RESOURCE_8",
+          "mode": "list",
+          "cachedResultName": "Configure documentId"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 900000005,
+          "mode": "list",
+          "cachedResultName": "Catalogue Omra"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        0,
+        192
+      ],
+      "id": "cd7a6c46-c130-4e97-ba8a-76fd2d15c1cc",
+      "name": "Get row(s) in sheet in Google Sheets5",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_LOCAL_CREDENTIAL_ID",
+          "name": "Configure googleSheetsOAuth2Api"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_RESOURCE_8",
+          "mode": "list",
+          "cachedResultName": "Configure documentId"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 900000007,
+          "mode": "list",
+          "cachedResultName": "DepartureHotels"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        128,
+        320
+      ],
+      "id": "39058c5a-66c0-45fd-9c91-ecf8ea5cec55",
+      "name": "Get row(s) in sheet in Google Sheets6",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_LOCAL_CREDENTIAL_ID",
+          "name": "Configure googleSheetsOAuth2Api"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -464,
+        128
+      ],
+      "id": "7e9f56e3-15d9-46a0-908f-8b5b3c83d639",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "REPLACE_WITH_LOCAL_CREDENTIAL_ID",
+          "name": "Configure googlePalmApi"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "gemma3:4b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        -752,
+        112
+      ],
+      "id": "f269a9e7-f3ab-453d-b175-bdc1efeb654f",
+      "name": "Ollama Chat Model",
+      "credentials": {
+        "ollamaApi": {
+          "id": "REPLACE_WITH_LOCAL_CREDENTIAL_ID",
+          "name": "Configure ollamaApi"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        []
+      ]
+    },
+    "Create a document in Google Docs": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets2": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets3": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets4": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets5": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets6": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "tags": []
+}

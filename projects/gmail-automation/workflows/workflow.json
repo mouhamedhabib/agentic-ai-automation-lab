@@ -1,0 +1,135 @@
+{
+  "name": "gmail automation",
+  "nodes": [
+    {
+      "parameters": {
+        "sendTo": "recipient-1@example.invalid, recipient-2@example.invalid",
+        "subject": "Hello world",
+        "emailType": "text",
+        "message": "=the triger active {{ $json['Readable date'] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -288,
+        -48
+      ],
+      "id": "138baea2-0817-4f11-affa-bdefaad4b71f",
+      "name": "Send a message",
+      "webhookId": "2549b5bd-a672-5861-9882-ce436f8ba5cd",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REPLACE_WITH_LOCAL_CREDENTIAL_ID",
+          "name": "Configure gmailOAuth2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_RESOURCE_1",
+          "mode": "list",
+          "cachedResultName": "Configure documentId"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=900000000",
+          "mode": "list",
+          "cachedResultName": "Sheet1"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Messages": "={{ $json['Readable date'] }}"
+          },
+          "matchingColumns": [
+            "Messages"
+          ],
+          "schema": [
+            {
+              "id": "Messages",
+              "displayName": "Messages",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -288,
+        160
+      ],
+      "id": "200cf42e-4661-4535-9e96-a5f4274dccf3",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_LOCAL_CREDENTIAL_ID",
+          "name": "Configure googleSheetsOAuth2Api"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -720,
+        32
+      ],
+      "id": "37d0af3d-fbc8-4e47-b684-5c9b52560573",
+      "name": "Schedule Trigger"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Send a message": {
+      "main": [
+        []
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "tags": []
+}
