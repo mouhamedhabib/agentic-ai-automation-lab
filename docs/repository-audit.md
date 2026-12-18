@@ -55,10 +55,18 @@ The original exports exposed personal recipients and deployment-specific identif
 | sentiment-analytics-v2 | 14 |
 | adv | 64 |
 
-All five projects remain prototypes; no test evidence supports production readiness. Source `pinData` was empty. No license, environment template, or third-party dependency was added. No commit or push was performed. The ancestor repository was not modified.
+At the time of the initial five-project audit, all five projects remained prototypes and no test evidence supported production readiness. Source `pinData` was empty. No license, environment template, or third-party dependency was added. No commit or push was performed. The ancestor repository was not modified.
 
 An empty Git repository was initialized only inside `agentic-ai-learning-journey`. Its verified Git root is that directory, so Git discovery there no longer resolves to `C:/`. No files were staged. The local backup also includes the organization script and a field-path-only sanitization manifest for review; neither belongs to the public repository.
 
 ## Remaining work
 
 Restore deployment bindings in a local n8n instance, verify node compatibility and destination schemas, review ADV conflicts, and perform deliberate controlled tests. A future functionality change should be separate from this organization. Add observed outcomes to [future notes](future-notes/README.md).
+
+## RAG Chatbot integration addendum — 2026-12-18
+
+A sixth source export, `projects/ragChatBot.json`, was audited and reorganized as `projects/rag-chatbot/workflows/workflow.json` with project-specific documentation. It contains 16 nodes and two independent trigger paths: Google Drive PDF ingestion and agentic chat retrieval. Both paths use the ChromaDB collection `rag_documents` and Gemini embedding model `models/gemini-embedding-001`. The secondary tool chat node exports `models/gemini-3.8-flash`; the primary agent chat node has no explicit model field.
+
+Security review found credential references, a Drive folder ID/cached URL, chat webhook ID, and top-level workflow/instance metadata, but no literal credentials, personal information, or pinned execution data. The publication copy replaces/removes those deployment-specific fields while preserving node IDs/types/versions/positions, connections, prompts, model expressions, collection settings, activation state, and execution settings.
+
+The integration adds the project README plus architecture, setup, node-reference, troubleshooting, and testing pages. Manual results supplied for this project are recorded as historical evidence; no workflow was executed during repository integration. JSON parsing, graph integrity, Markdown links, and secret-pattern checks are part of the final validation for this addendum.

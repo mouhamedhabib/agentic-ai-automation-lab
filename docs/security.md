@@ -6,6 +6,8 @@ No literal API key, password, or access token was observed during inspection. Or
 
 Locations: Gmail automation and Smart car (including their duplicates) contain recipients and Sheets bindings; Hotel Reservation contains Airtable bindings; Sentiment analytics v2 contains Sheets/Ollama credential references; ADV contains Gmail, Sheets, Docs, Gemini/Ollama references and private destinations. All exports contain instance/workflow metadata. Sensitive values are intentionally not reproduced here.
 
+The later RAG Chatbot source contained a Google Drive folder locator and cached URL, Google Drive/Chroma/Gemini credential references, a chat webhook ID, and workflow/instance metadata. It contained no literal API key, authentication token, personal data, private execution payload, or non-empty pinned data. Its publication export applies the same placeholder/removal policy.
+
 ## Publication transformations
 
 | Field category | Publication treatment | Restore after import |

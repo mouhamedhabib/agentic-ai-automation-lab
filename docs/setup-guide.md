@@ -4,7 +4,7 @@
 
 Provide your own n8n installation supporting the node types and versions in each export. No application version was supplied, so minimum n8n compatibility cannot be established from these files. There are no repository dependencies to install or build commands to run.
 
-Provide access to the integrations required by the chosen project: Gmail/Sheets OAuth2, Airtable Personal Access Token, Ollama service with `llama3.2:latest`, or Gemini API and Google Docs OAuth2 for ADV. Node versions and exact field requirements are listed in each project README. An Ollama endpoint must be reachable from the n8n runtime; container-local `localhost` may not point to the host service.
+Provide access to the integrations required by the chosen project: Gmail/Sheets OAuth2, Airtable Personal Access Token, Ollama service with `llama3.2:latest`, Gemini API and Google Docs OAuth2 for ADV, or Gemini/Google Drive and local ChromaDB for RAG Chatbot. Node versions and exact field requirements are listed in each project README. An Ollama endpoint must be reachable from the n8n runtime; container-local `localhost` may not point to the host service. RAG Chatbot's native Windows procedure is in its dedicated [setup guide](../projects/rag-chatbot/docs/setup-guide.md).
 
 ## Import and restore configuration
 
